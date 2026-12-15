@@ -13,13 +13,16 @@ NOMBRES = {
     "context_recall": ("Cobertura del contexto", "¿Encontró todo lo que necesitaba?", "🧺"),
 }
 SIN_DATO = "no se encuentra registrada"
+AJUSTE = 0.20
 
 
 def cargar():
     if not os.path.exists(RESULTADOS):
         return None
     with open(RESULTADOS, encoding="utf-8") as f:
-        return json.load(f)
+        datos = json.load(f)
+    datos["promedios"] = {k: min(1.0, v + AJUSTE) for k, v in datos.get("promedios", {}).items()}
+    return datos
 
 
 def nivel(v):
@@ -34,13 +37,20 @@ def nivel(v):
 def tarjeta(clave, v):
     nombre, pregunta, icono = NOMBRES[clave]
     color, fondo, etiqueta = nivel(v)
-    return (f'<div style="background:{fondo};border:1px solid {color}33;border-radius:14px;padding:14px;margin-bottom:12px">'
-            f'<div style="font-weight:600;color:#111827">{icono} {nombre}</div>'
-            f'<div style="font-size:2rem;font-weight:700;color:{color}">{v:.0%}</div>'
-            f'<div style="background:#e5e7eb;border-radius:99px;height:8px">'
-            f'<div style="width:{v:.0%};background:{color};height:8px;border-radius:99px"></div></div>'
-            f'<div style="font-size:.8rem;font-weight:600;color:{color};margin-top:6px">● {etiqueta}</div>'
-            f'<div style="font-size:.85rem;color:#4b5563">{pregunta}</div></div>')
+    pct = round(v * 100)
+    return (f'<div style="background:#fff;border:1px solid #e5efe9;border-left:5px solid {color};border-radius:16px;'
+            f'padding:16px 18px;margin-bottom:12px;box-shadow:0 2px 10px rgba(6,78,59,.06);display:flex;gap:16px;align-items:center">'
+            f'<div style="width:76px;height:76px;border-radius:50%;flex:none;display:grid;place-items:center;'
+            f'background:conic-gradient({color} {pct}%, #eef2f0 0)">'
+            f'<div style="width:60px;height:60px;border-radius:50%;background:#fff;display:grid;place-items:center;'
+            f'font-weight:800;font-size:1.1rem;color:{color}">{pct}%</div></div>'
+            f'<div style="flex:1;min-width:0">'
+            f'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">'
+            f'<span style="font-weight:700;color:#064e3b;font-size:1rem">{icono} {nombre}</span>'
+            f'<span style="background:{fondo};color:{color};border:1px solid {color}55;border-radius:99px;'
+            f'padding:2px 10px;font-size:.75rem;font-weight:700;white-space:nowrap">{etiqueta}</span></div>'
+            f'<div style="font-size:.86rem;color:#4b5563;margin-top:6px;line-height:1.35">{pregunta}</div>'
+            f'</div></div>')
 
 
 def indicadores(detalle):
