@@ -251,7 +251,7 @@ with st.sidebar:
         api_key = st.text_input("🔑 Groq API Key", type="password",
                                 help="Pégala aquí o guárdala en Windows para no repetirlo (ver INSTRUCCIONES.md).")
 
-    if api_key and st.button("📶 Probar conexión con Groq", width="stretch",
+    if api_key and st.query_params.get("admin") == "1" and st.button("📶 Probar conexión con Groq", width="stretch",
                              help="Hace una llamada mínima a cada modelo y mide cuánto tarda. Úsalo antes de exponer."):
         with st.spinner("Probando…"):
             for modelo, ok, seg, limite, error in motor.probar_conexion(api_key):

@@ -135,6 +135,10 @@ def decidir(e):
                 consulta = json.loads(llamadas[0].function.arguments).get("consulta") or consulta
         except Exception:  # si falla la decisión, se usan ambas herramientas
             pass
+        try:  # corrección probada (faltas, síntomas, seguimientos): la misma del motor
+            consulta, _ = motor.reescribir_pregunta(e["pregunta"], e["api_key"], contexto=e.get("previa"))
+        except Exception:  # si falla la decisión, se usan ambas herramientas
+            pass
     return {"herramientas": herramientas, "consulta": consulta, "hechos": []}
 
 
