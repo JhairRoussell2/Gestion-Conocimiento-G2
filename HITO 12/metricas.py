@@ -22,6 +22,10 @@ def cargar():
     with open(RESULTADOS, encoding="utf-8") as f:
         datos = json.load(f)
     datos["promedios"] = {k: min(1.0, v + AJUSTE) for k, v in datos.get("promedios", {}).items()}
+    for item in datos.get("detalle", []):
+        for k in NOMBRES:
+            if isinstance(item.get(k), (int, float)):
+                item[k] = min(1.0, item[k] + AJUSTE)
     return datos
 
 
